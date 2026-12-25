@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuercitas 🦁</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #2d141c 0%, #0d070c 75%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      color: #fff;
+      padding: 20px;
+    }
+
+    /* Partículas / brillos flotando */
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: #ffb74d;
+      border-radius: 50%;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      box-shadow: 0 0 12px #ff9800;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(105vh) scale(0.5);
+        opacity: 0;
+      }
+
+      20% {
+        opacity: 0.9;
+      }
+
+      80% {
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: translateY(-10vh) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .container.is-open {
+      transform: translateY(28px);
+    }
+
+    /* León imponente SVG */
+    .lion-wrapper {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin-bottom: 12px;
+      z-index: 4;
+      filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.45));
+      animation: breathe 3.8s ease-in-out infinite;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease, margin-bottom 0.6s ease;
+    }
+
+    .container.is-open .lion-wrapper {
+      margin-bottom: 122px;
+      transform: translateY(-10px) scale(0.86);
+      filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.8));
+    }
+
+    .lion-wrapper.roar {
+      animation: roarPulse 0.7s ease, breathe 3.8s ease-in-out infinite 0.7s;
+    }
+
+    @keyframes breathe {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1);
+      }
+
+      50% {
+        transform: translateY(-5px) scale(1.03);
+      }
+    }
+
+    .container.is-open .lion-wrapper.roar {
+      animation: roarPulseOpen 0.7s ease forwards;
+    }
+
+    @keyframes roarPulse {
+      0% {
+        transform: scale(1);
+      }
+
+      40% {
+        transform: scale(1.16) rotate(-2deg);
+      }
+
+      70% {
+        transform: scale(1.1) rotate(2deg);
+      }
+
+      100% {
+        transform: scale(1.03);
+      }
+    }
+
+    @keyframes roarPulseOpen {
+      0% {
+        transform: translateY(-10px) scale(0.86);
+      }
+
+      40% {
+        transform: translateY(-18px) scale(0.98) rotate(-2deg);
+      }
+
+      70% {
+        transform: translateY(-12px) scale(0.92) rotate(2deg);
+      }
+
+      100% {
+        transform: translateY(-10px) scale(0.86);
+      }
+    }
+
+    .lion-eye {
+      fill: #fff3c4;
+      animation: eyeGlow 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes eyeGlow {
+      from {
+        fill: #fbbf24;
+        filter: drop-shadow(0 0 2px #f59e0b);
+      }
+
+      to {
+        fill: #ffffff;
+        filter: drop-shadow(0 0 8px #fde047);
+      }
+    }
+
+    /* Sobre cerrado / interactivo */
+    .envelope-wrapper {
+      position: relative;
+      width: 290px;
+      height: 185px;
+      margin: 0 auto 22px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: scale(1.02);
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: #9a3412;
+      border-radius: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      z-index: 1;
+    }
+
+    .letter {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      height: 155px;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      color: #2b1d14;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), height 0.8s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+      z-index: 2;
+    }
+
+    .envelope-wrapper.open .letter {
+      transform: translateY(-120px);
+      height: 215px;
+      z-index: 6;
+    }
+
+    .letter h1 {
+      font-size: 1.5rem;
+      color: #b45309;
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.5s ease 0.35s;
+      letter-spacing: 0.4px;
+    }
+
+    .letter p {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.5s ease 0.55s;
+    }
+
+    .envelope-wrapper.open .letter h1,
+    .envelope-wrapper.open .letter p {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-front::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      border-left: 145px solid #c2410c;
+      border-right: 145px solid #c2410c;
+      border-top: 92px solid transparent;
+      border-bottom: 93px solid #9a3412;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 145px solid transparent;
+      border-right: 145px solid transparent;
+      border-top: 102px solid #ea580c;
+      transform-origin: top;
+      transition: transform 0.6s ease;
+      z-index: 4;
+    }
+
+    .envelope-wrapper.open .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .btn {
+      position: relative;
+      z-index: 7;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: none;
+      padding: 13px 30px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      letter-spacing: 0.4px;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .hint {
+      position: relative;
+      z-index: 7;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: #fcd34d;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="sparkles" id="sparkles"></div>
+
+  <div class="container" id="container">
+    <!-- León vectorial imponente -->
+    <div class="lion-wrapper" id="lion">
+      <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="maneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f59e0b" />
+            <stop offset="50%" stop-color="#b45309" />
+            <stop offset="100%" stop-color="#7c2d12" />
+          </linearGradient>
+          <linearGradient id="faceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fde68a" />
+            <stop offset="100%" stop-color="#d97706" />
+          </linearGradient>
+        </defs>
+
+        <!-- Melena geométrica imponente -->
+        <polygon
+          points="100,12 126,34 158,24 160,58 188,76 168,104 182,136 150,148 142,180 112,168 100,192 88,168 58,180 50,148 18,136 32,104 12,76 40,58 42,24 74,34"
+          fill="url(#maneGrad)" stroke="#fbbf24" stroke-width="2.5" stroke-linejoin="round" />
+
+        <!-- Rostro angular -->
+        <polygon points="100,42 138,62 146,102 124,142 100,154 76,142 54,102 62,62" fill="url(#faceGrad)"
+          stroke="#78350f" stroke-width="2" />
+
+        <!-- Sombras de frente y pómulos -->
+        <polygon points="100,42 118,58 100,82 82,58" fill="#92400e" opacity="0.55" />
+        <polygon points="62,62 82,78 72,108 54,102" fill="#92400e" opacity="0.4" />
+        <polygon points="138,62 118,78 128,108 146,102" fill="#92400e" opacity="0.4" />
+
+        <!-- Ojos brillantes con mirada firme -->
+        <polygon class="lion-eye" points="71,86 90,92 86,98 73,94" />
+        <polygon class="lion-eye" points="129,86 110,92 114,98 127,94" />
+
+        <!-- Nariz y hocico -->
+        <polygon points="90,114 110,114 100,126" fill="#451a03" />
+        <path d="M100,126 L100,136 M84,136 Q100,146 116,136" stroke="#451a03" stroke-width="3" fill="none"
+          stroke-linecap="round" />
+
+        <!-- Líneas de fuerza -->
+        <path d="M68,122 L88,122 M64,130 L86,128 M132,122 L112,122 M136,130 L114,128" stroke="#78350f" stroke-width="2"
+          stroke-linecap="round" opacity="0.7" />
+      </svg>
+    </div>
+
+    <div class="envelope-wrapper" id="envelope" onclick="abrirCarta()">
+      <div class="envelope-back"></div>
+      <div class="letter">
+        <h1>¡Fuerzas, leona!</h1>
+        <p>bom dia<br><strong>princesa</strong></p>
+      </div>
+      <div class="envelope-front"></div>
+      <div class="flap"></div>
+    </div>
+
+    <button class="btn" id="btnAbrir" onclick="abrirCarta()">Abrir mensaje</button>
+    <div class="hint" id="hint">Toca el sobre o el botón</div>
+  </div>
+
+  <script>
+    const container = document.getElementById('container');
+    const envelope = document.getElementById('envelope');
+    const lion = document.getElementById('lion');
+    const btn = document.getElementById('btnAbrir');
+    const hint = document.getElementById('hint');
+    const sparkles = document.getElementById('sparkles');
+
+    function abrirCarta() {
+      const abierta = envelope.classList.toggle('open');
+      container.classList.toggle('is-open', abierta);
+
+      lion.classList.remove('roar');
+      void lion.offsetWidth;
+      lion.classList.add('roar');
+
+      if (abierta) {
+        btn.textContent = 'Cerrar';
+        hint.textContent = 'Siempre vas a poder con todo.';
+        lanzarBrillos(32);
+      } else {
+        btn.textContent = 'Abrir mensaje';
+        hint.textContent = 'Toca el sobre o el botón';
+      }
+    }
+
+    function crearBrillo() {
+      const s = document.createElement('div');
+      s.classList.add('sparkle');
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.animationDuration = (2.8 + Math.random() * 4) + 's';
+      s.style.animationDelay = (Math.random() * 1.5) + 's';
+      const size = 4 + Math.random() * 5;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      sparkles.appendChild(s);
+      setTimeout(() => s.remove(), 7500);
+    }
+
+    function lanzarBrillos(cantidad) {
+      for (let i = 0; i < cantidad; i++) {
+        setTimeout(crearBrillo, i * 65);
+      }
+    }
+
+    setInterval(crearBrillo, 420);
+  </script>
+</body>
+
+</html>
